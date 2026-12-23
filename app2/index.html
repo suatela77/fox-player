@@ -974,6 +974,11 @@ var foxFocusables=focusables;focusables=function(){if(!el('account').hidden)retu
 var foxShowHome=showHome;showHome=function(){foxShowHome();foxRowsKey='';foxRefreshHome()};el('homeBack').onclick=showHome;
 var foxSetLabel=setSourceLabel;setSourceLabel=function(){foxSetLabel();foxListFor='';foxListTries=0;foxList=null;setTimeout(foxRefreshHome,200)};
 setInterval(foxRefreshHome,3000);setTimeout(foxRefreshHome,1500);
+/* carrega filmes e series sozinho na abertura, para as capas aparecerem no inicio */
+var foxPreloading=false,foxPending='';
+function foxPreload(){if(foxPreloading||busy||el('home').hidden||!el('player').hidden||!source||!source.remoteApi||!licenseActive)return;var next=!loaded.live?'live':!loaded.movie?'movie':!loaded.series?'series':'';if(!next)return;foxPreloading=true;var done=function(){foxPreloading=false;var k=foxPending;foxPending='';if(k&&!el('home').hidden)el('home-'+k).click();else{foxRefreshHome();foxPreload()}};Promise.resolve(loadXtream(next)).then(done,done)}
+['live','movie','series'].forEach(function(k){var tile=el('home-'+k),open=tile.onclick;tile.onclick=function(e){if(busy&&foxPreloading){foxPending=k;message('Abrindo…');return}open.call(this,e)}});
+setInterval(foxPreload,2000);
 /* a mesma tela de inicio desde a abertura; fora do inicio a classe sai */
 function foxHomeLayout(){document.body.classList.toggle('fox-rows',!el('home').hidden)}
 new MutationObserver(foxHomeLayout).observe(el('home'),{attributes:true,attributeFilter:['hidden']});foxHomeLayout();
